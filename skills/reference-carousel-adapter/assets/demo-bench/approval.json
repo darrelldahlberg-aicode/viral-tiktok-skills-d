@@ -1,0 +1,14 @@
+{
+  "owner_id": "demo-studio",
+  "sku": "BENCH-01",
+  "asset_id": "bench-front",
+  "tiktok_handle": "demo_studio",
+  "asset_sha256": "f0b7a3b4c4ad4c1ff7b3acfcb748bb6121701895275b19098972801e0c911564",
+  "usage": "tiktok-organic",
+  "brief_sha256": "d8e3a3a3f24d68270e1e9c554fb676d23dd766692905326f952c5166626d1c6b",
+  "approval_id": "demo-grant-01",
+  "status": "approved",
+  "evidence_path": "usage-evidence.txt",
+  "evidence_sha256": "58299a4ae98f939ee7970c477f773ad1970a752d7c898fedbe48a73d2a03091b",
+  "valid_until": null
+}

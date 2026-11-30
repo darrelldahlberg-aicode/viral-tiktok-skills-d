@@ -1,0 +1,79 @@
+{
+  "canvas": [
+    600,
+    800
+  ],
+  "styles": {
+    "heading": {
+      "font": "regular",
+      "size": 29,
+      "text_color": "#201a14",
+      "box_color": "#f8f3eb",
+      "padding_x": 16,
+      "padding_y": 11,
+      "line_step": 39,
+      "corner_radius": 8,
+      "max_width": 560
+    }
+  },
+  "slides": [
+    {
+      "background": "bench.png",
+      "layers": [
+        {
+          "style": "heading",
+          "top": 88,
+          "lines": [
+            "{hook}"
+          ]
+        }
+      ]
+    },
+    {
+      "background": "bench.png",
+      "layers": [
+        {
+          "style": "heading",
+          "top": 88,
+          "lines": [
+            "A seat for tying shoes.",
+            "Measure your entry first."
+          ]
+        }
+      ]
+    }
+  ],
+  "delivery": {
+    "owner_id": "demo-studio",
+    "sku": "BENCH-01",
+    "asset_id": "bench-front",
+    "asset_path": "bench.png",
+    "tiktok_handle": "demo_studio",
+    "variants": [
+      {
+        "variant_id": "entryway",
+        "hook": [
+          "Where do you sit",
+          "to tie your shoes?"
+        ],
+        "caption": "Give your entry a place to sit. Measure the spot for BENCH-01."
+      },
+      {
+        "variant_id": "fit-check",
+        "hook": [
+          "Will a bench fit",
+          "beside your door?"
+        ],
+        "caption": "Check the swing of your door before choosing a spot for BENCH-01."
+      },
+      {
+        "variant_id": "morning",
+        "hook": [
+          "Your shoes are by the door.",
+          "Where is your seat?"
+        ],
+        "caption": "Picture your morning shoe routine with BENCH-01 by the door."
+      }
+    ]
+  }
+}
