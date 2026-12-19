@@ -155,7 +155,13 @@ def _paint_asset(image: Image.Image, asset: dict[str, Any], config_dir: Path, sl
 def render(config_path: Path, regular_override: str | None = None, bold_override: str | None = None) -> list[Path]:
     config_path = config_path.expanduser().resolve()
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    config_dir = config_path.parent
+    if "delivery" in config:
+        raise ValueError("SKU delivery requires --approval and --delivery-dir")
+    return render_config(config, config_path.parent, regular_override, bold_override)
+
+
+def render_config(config: dict, config_dir: Path, regular_override: str | None = None,
+                  bold_override: str | None = None) -> list[Path]:
     size = config.get("canvas")
     if not isinstance(size, list) or len(size) != 2:
         raise ValueError("canvas must be [width, height]")
@@ -203,9 +209,21 @@ def main() -> None:
     parser.add_argument("config", type=Path, help="JSON config for backgrounds, styles and exact text")
     parser.add_argument("--font-regular", help="Installed regular .ttf/.otf file path")
     parser.add_argument("--font-bold", help="Installed bold .ttf/.otf file path")
+    parser.add_argument("--approval", type=Path, help="Current signed-off SKU usage record")
+    parser.add_argument("--delivery-dir", type=Path, help="New directory for approved publishing handoffs")
     args = parser.parse_args()
-    for path in render(args.config, args.font_regular, args.font_bold):
-        print(path)
+    if bool(args.approval) != bool(args.delivery_dir):
+        parser.error("--approval and --delivery-dir must be supplied together")
+    try:
+        if args.approval:
+            from sku_delivery import deliver
+            outputs = deliver(args.config, args.approval, args.delivery_dir, args.font_regular, args.font_bold)
+        else:
+            outputs = render(args.config, args.font_regular, args.font_bold)
+        for path in outputs:
+            print(path)
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        parser.exit(2, f"{parser.prog}: {exc}\n")
 
 
 if __name__ == "__main__":

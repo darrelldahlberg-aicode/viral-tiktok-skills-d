@@ -1,6 +1,6 @@
 # Viral Camp — TikTok, Instagram & Facebook Ads Skills
 
-Research **Instagram and TikTok posts** with ScrapeCreators, turn observed hooks into referenced formulas, and adapt them to your product. Ten skills cover account research, hook research, audience comments, competitor Facebook ads, carousel production and video production. The skill folders are independently installable in Claude Code, Codex and other SKILL.md-compatible agents. The repository URL remains `maxxyart/viral-tiktok-skills` for existing users.
+Research **Instagram and TikTok posts** with ScrapeCreators, turn observed hooks into referenced formulas, and adapt them to your product. Eleven skills cover account research, hook research, audience comments, competitor Facebook ads, carousel production and video production. The skill folders are independently installable in Claude Code, Codex and other SKILL.md-compatible agents. This fork includes an approved furniture SKU publishing handoff in the carousel adapter.
 
 | Skill | Outcome |
 |---|---|
@@ -20,11 +20,11 @@ Both account-analysis skills honor an explicit sample size or all-available scop
 
 ## Install
 
-Download the two ZIPs from [Releases](https://github.com/maxxyart/viral-tiktok-skills/releases), or clone:
+The two account-analysis skills have ZIPs in [upstream Releases](https://github.com/maxxyart/viral-tiktok-skills/releases). To use the skills in this fork, clone:
 
 ```bash
-git clone https://github.com/maxxyart/viral-tiktok-skills.git
-cd viral-tiktok-skills
+git clone https://github.com/darrelldahlberg-aicode/viral-tiktok-skills-d.git
+cd viral-tiktok-skills-d
 
 # Claude Code
 mkdir -p "$HOME/.claude/skills"
@@ -53,9 +53,11 @@ cp -R skills/reference-carousel-adapter "$HOME/.claude/skills/"
 
 **Install a font before creating slides.** For TikTok-native captions, download [TikTok Sans from the official Google Fonts page](https://fonts.google.com/specimen/TikTok+Sans), install the variable `.ttf`, and supply its file path to the overlay renderer. The [text overlay guide](skills/reference-carousel-adapter/references/text-overlay.md) gives macOS, Windows and Linux steps and explains regular/bold weights. If your reference uses a different font, use that licensed font instead. The sample config is a template, not a finished carousel; replace its text, backgrounds and font paths for your product. Rendering needs `python3 -m pip install Pillow`.
 
+For an approved furniture SKU, the same renderer writes a publishing handoff for each selected hook. After a person checks the published post, export its ID to your private system. [Run the three-hook example](skills/reference-carousel-adapter/references/sku-delivery.md).
+
 > Адаптируй эту TikTok-карусель под мой продукт: [ссылка]. Разбери смысловую и визуальную формулу, предложи несколько хуков, собери HTML-макет и готовые PNG. Используй $reference-carousel-adapter.
 
-Для этого навыка приложите ссылку на референс и короткое описание своего продукта. Агент сохранит исходный порядок слайдов, предложит новые тексты, покажет HTML-макет и соберёт финальные PNG. Исходные фото референса и материалы учеников остаются в их проектах; в репозитории опубликован только демонстрационный пример Holy60.
+Для этого навыка приложите ссылку на референс и короткое описание своего продукта. Агент сохранит исходный порядок слайдов, предложит новые тексты, покажет HTML-макет и соберёт финальные PNG. Исходные фото референса и материалы учеников остаются в их проектах; репозиторий содержит демонстрационные материалы.
 
 **Пример одного формата:** [готовая карусель Holy60](examples/holy60-evelyn-carousel/README.md), сделанная по [оригинальному TikTok-референсу @studywith.evelyn](https://www.tiktok.com/@studywith.evelyn/photo/7627272727711255830). В примере видны все семь итоговых кадров; изображения исходного поста в репозиторий не добавлены. Рядом — [гайд по text overlay](skills/reference-carousel-adapter/references/text-overlay.md) для сборки текста поверх чистых фото.
 
@@ -244,7 +246,7 @@ python3 -m unittest discover -s tests -v
 python3 tools/package_social_skills.py
 ```
 
-The packager creates two clean ZIPs in `dist/`. A [ready GitHub Actions workflow](docs/github-actions/social-skills.yml) tests Python 3.10/3.13 on Linux and Windows and uploads skill archives. To enable it, place it at `.github/workflows/social-skills.yml` using credentials with workflow-write access. It is supplied as a template in this release; CI for the two account skills is not automatically enabled; the independently added comment-analysis workflow remains active. Tests use synthetic fixtures; API keys, account dumps and creator images are not included. For legacy Node development only: `npm ci && npm run typecheck`.
+The packager intentionally releases two ZIPs in `dist/`, one per account-analysis skill. Install the other nine skills by copying their folders. A [ready GitHub Actions workflow](docs/github-actions/social-skills.yml) tests Python 3.10/3.13 on Linux and Windows and uploads skill archives. To enable it, place it at `.github/workflows/social-skills.yml` using credentials with workflow-write access. It is supplied as a template in this release; CI for the two account skills is not automatically enabled; the independently added comment-analysis workflow remains active. Tests use synthetic fixtures; API keys, account dumps and creator images are not included. For legacy Node development only: `npm ci && npm run typecheck`.
 
 ## License
 
