@@ -15,7 +15,7 @@ python3 "$skill/scripts/render_overlay.py" "$demo/carousel.json" \
   --font-regular /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
 ```
 
-Use an installed font path on your system. The example illustrates the fictional BENCH-01 with an original bench drawing and a synthetic grant. Open `entryway`, `fit-check` and `morning` in the delivery directory. Each contains a different opening slide and the same follow-up slide. The sample has no published post.
+Declare each font in font_files before review. The demo grant pins the exact DejaVu Sans bytes. Changing fonts requires a fresh grant. Rendering uses verified private copies of all inputs. The example illustrates the fictional BENCH-01 with an original bench drawing and a synthetic grant. Open `entryway`, `fit-check` and `morning` in the delivery directory. Each contains a different opening slide and the same follow-up slide. The sample has no published post.
 
 ## Prepare an owned product
 

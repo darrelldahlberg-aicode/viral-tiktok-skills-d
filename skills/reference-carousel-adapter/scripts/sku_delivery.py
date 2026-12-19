@@ -67,13 +67,30 @@ def utc(value):
     return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
 
 
-def prepare(config_path):
+def prepare(config_path, snapshot=None, regular=None, bold=None):
     config = read_json(config_path)
+    def capture(path):
+        content = path.read_bytes()
+        digest = hashlib.sha256(content).hexdigest()
+        if snapshot is not None:
+            (snapshot / digest).write_bytes(content)
+        return digest
+
+    # Delivery requires the reviewed font files, even when the CLI also supplies a path.
+    fonts = config.get("font_files", {})
+    bound = {name: capture(_relative_path(value, config_path.parent))
+             for name, value in fonts.items()}
+    for name, override in (("regular", regular), ("bold", bold)):
+        if override:
+            require(file_digest(Path(override).expanduser()) == bound.get(name),
+                    "Font override differs from reviewed font_files")
+    require(all(style.get("font") in bound for style in config["styles"].values()),
+            "Declare each delivery font in font_files before approval")
     brief = config.pop("delivery")
     require(set(brief) == set(SCOPE) | {"asset_path", "variants"}, "Invalid delivery fields")
     scope = {key: identifier(brief[key], pattern, key)
              for key, pattern in zip(SCOPE, (SLUG, SKU, SLUG, HANDLE))}
-    product_hash = file_digest(_relative_path(text(brief["asset_path"], "asset_path"), config_path.parent))
+    product_hash = capture(_relative_path(text(brief["asset_path"], "asset_path"), config_path.parent))
     variants = {}
     require(isinstance(brief["variants"], list) and brief["variants"], "Provide at least one variant")
     for variant in brief["variants"]:
@@ -93,19 +110,20 @@ def prepare(config_path):
     # Bind every background and overlaid image to its bytes; working paths and
     # requested output names never become part of the publishing handoff.
     normalized = copy.deepcopy(config)
+    normalized["font_files"] = bound
     seen = set()
     for slide in normalized["slides"]:
         slide.pop("output", None)
         media = [(slide, "background")]
         media.extend((asset, "path") for asset in slide.get("asset_layers", []))
         for layer, key in media:
-            digest = file_digest(_relative_path(text(layer[key], key), config_path.parent))
+            digest = capture(_relative_path(text(layer[key], key), config_path.parent))
             seen.add(digest)
             layer[key] = digest
     require(product_hash in seen, "Approved product asset must appear in a slide")
     brief_hash = fingerprint({"scope": scope, "template": normalized, "variants": variants})
     scope.update(asset_sha256=product_hash, usage=USAGE, brief_sha256=brief_hash)
-    return config, variants, scope
+    return normalized if snapshot is not None else config, variants, scope
 
 
 def current_grant(approval_path, scope, now):
@@ -140,6 +158,10 @@ def deliver(config_path, approval_path, out, regular=None, bold=None):
     require(not out.exists(), "Delivery directory exists; use a fresh directory")
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+        inputs = Path(tmp) / "inputs"
+        inputs.mkdir()
+        config, variants, frozen = prepare(config_path, inputs, regular, bold)
+        require(frozen == scope, "Inputs changed before render")
         batch = Path(tmp) / "batch"
         for key, variant in variants.items():
             folder = batch / key
@@ -147,7 +169,7 @@ def deliver(config_path, approval_path, out, regular=None, bold=None):
             for number, slide in enumerate(template["slides"], 1):
                 slide["output"] = str(folder / f"{number:02d}.png")
             template["slides"][0]["layers"][0]["lines"] = variant["hook"]
-            photos = render_config(template, config_path.parent, regular, bold)
+            photos = render_config(template, inputs, None, None)
             handoff = make_handoff(scope, grant, variant, slide_list(folder, len(photos)))
             (folder / "handoff.json").write_text(formatted(handoff), encoding="utf-8")
         require(prepare(config_path)[2] == scope, "Inputs changed during render")

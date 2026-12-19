@@ -1,4 +1,5 @@
 {
+  "font_files": {"regular": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"},
   "canvas": [
     600,
     800

@@ -32,11 +32,35 @@ class SkuDeliveryTests(unittest.TestCase):
         shutil.copytree(SKILL / "assets" / "demo-bench", self.example)
         self.config = self.example / "carousel.json"
         self.approval = self.example / "approval.json"
+        config = delivery.read_json(self.config)
+        config["font_files"] = {"regular": str(FONT)}
+        self.config.write_text(json.dumps(config))
+        self.grant(**delivery.prepare(self.config)[2])
         self.batch = self.root / "publish"
         self.receipts = self.root / "private-receipts"
 
     def render(self, target=None):
         return delivery.deliver(self.config, self.approval, target or self.batch, str(FONT))
+
+    def test_override_requires_approved_bytes(self):
+        with self.assertRaisesRegex(ValueError, "Font override"):
+            delivery.deliver(self.config, self.approval, self.batch, str(self.example / "bench.png"))
+        self.assertFalse(self.batch.exists())
+
+    def test_render_only_reads_frozen_media(self):
+        from unittest.mock import patch
+        source = self.example / "bench.png"
+        original = source.read_bytes()
+        expected = self.render(self.root / "control")[0].read_bytes()
+        renderer = delivery.render_config
+        def changed(*args):
+            try:
+                source.write_bytes(b"replacement")
+                return renderer(*args)
+            finally:
+                source.write_bytes(original)
+        with patch.object(delivery, "render_config", changed):
+            self.assertEqual(self.render()[0].read_bytes(), expected)
 
     def grant(self, **changes):
         grant = delivery.read_json(self.approval)
